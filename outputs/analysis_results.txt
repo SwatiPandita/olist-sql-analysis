@@ -25,7 +25,7 @@ Delivered orders: 96,470 | late: 6.8%
       DF: on-time  9.7% (n=1,951) vs late 72.0% (n=118)  gap +62.3 pts
    b) Single-item orders only (n=86,282): 4+ days late odds ratio 35.1 (95% CI 32.6 to 37.9)
 
-4) Repeat purchase (180 days, new order placed after first delivery)
+4) Repeat purchase (new order after first delivery, within 180 days of first purchase)
    1 On time        customers=52,207  repeat 1.75%  (95% CI 1.64% to 1.87%)
    2 Late 1-3 days  customers= 1,025  repeat 1.66%  (95% CI 1.04% to 2.64%)
    3 Late 4+ days   customers= 2,802  repeat 1.03%  (95% CI 0.72% to 1.48%)

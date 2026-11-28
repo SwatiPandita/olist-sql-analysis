@@ -5,7 +5,7 @@ DROP VIEW IF EXISTS order_facts;
 DROP TABLE IF EXISTS order_facts;
 CREATE TABLE order_facts AS
 WITH latest_review AS (
-    SELECT order_id, review_score,
+    SELECT order_id, review_score, review_answer_timestamp,
            ROW_NUMBER() OVER (PARTITION BY order_id
                               ORDER BY review_answer_timestamp DESC) AS rn
     FROM order_reviews
@@ -35,6 +35,7 @@ SELECT o.order_id,
          ELSE '3 Late 4+ days'
        END                                  AS delay_group,
        r.review_score,
+       r.review_answer_timestamp           AS review_answered_ts,
        i.n_items, i.items_price, i.freight, i.avg_weight_g
 FROM orders o
 JOIN customers c     ON c.customer_id = o.customer_id

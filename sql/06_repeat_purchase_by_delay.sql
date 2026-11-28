@@ -1,5 +1,6 @@
 -- Q5: Do customers whose FIRST order arrived late come back less?
--- A repeat order must be placed AFTER the first one was delivered, within 180 days.
+-- A repeat order must be placed AFTER the first one was delivered,
+-- and within 180 days of the first PURCHASE. Delivered orders only.
 -- Only customers whose first order is at least 180 days before the end of the data are counted.
 WITH ordered AS (
     SELECT customer_unique_id, order_id, purchase_ts, delivered_ts, delay_group,

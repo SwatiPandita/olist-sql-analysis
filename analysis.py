@@ -83,8 +83,8 @@ for name in m1.params.index:
             f"{np.exp(m1.params[name]):.1f} (95% CI {np.exp(m1.conf_int().loc[name][0]):.1f} to "
             f"{np.exp(m1.conf_int().loc[name][1]):.1f})")
 
-# ---------- 4. Repeat purchase within 180 days of the first delivery ----------
-say("\n4) Repeat purchase (180 days, new order placed after first delivery)")
+# ---------- 4. Repeat purchase: after first delivery, within 180 days of first purchase ----------
+say("\n4) Repeat purchase (new order after first delivery, within 180 days of first purchase)")
 o = df.sort_values(["customer_unique_id", "purchase_ts"]).copy()
 o["purchase_ts"] = pd.to_datetime(o["purchase_ts"]); o["delivered_ts"] = pd.to_datetime(o["delivered_ts"])
 o["rn"] = o.groupby("customer_unique_id").cumcount() + 1

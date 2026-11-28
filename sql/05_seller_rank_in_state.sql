@@ -1,4 +1,4 @@
--- Q4: Within each seller state, which sellers cause the most late orders?
+-- Q4: Within each seller state, which sellers are associated with the most late orders?
 WITH seller_orders AS (
     SELECT DISTINCT oi.order_id, oi.seller_id FROM order_items oi
 ),
