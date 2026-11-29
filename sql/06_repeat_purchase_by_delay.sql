@@ -4,7 +4,7 @@
 -- Only customers whose first order is at least 180 days before the end of the data are counted.
 WITH ordered AS (
     SELECT customer_unique_id, order_id, purchase_ts, delivered_ts, delay_group,
-           ROW_NUMBER() OVER (PARTITION BY customer_unique_id ORDER BY purchase_ts) AS rn
+           ROW_NUMBER() OVER (PARTITION BY customer_unique_id ORDER BY purchase_ts, order_id) AS rn
     FROM order_facts
 ),
 first_order AS (SELECT * FROM ordered WHERE rn = 1),

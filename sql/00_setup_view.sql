@@ -1,7 +1,6 @@
 -- One row per DELIVERED order. Every later query reads from this table.
 -- Delay = delivered date minus estimated date (dates only, so time-of-day does not matter).
 -- Positive = late. Reviews: some orders have several, so we keep the latest one.
-DROP VIEW IF EXISTS order_facts;
 DROP TABLE IF EXISTS order_facts;
 CREATE TABLE order_facts AS
 WITH latest_review AS (

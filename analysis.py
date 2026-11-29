@@ -66,6 +66,13 @@ for _ in range(100):
 lo, hi = np.percentile(atts, [2.5, 97.5])
 say(f"   bootstrap 95% CI for the effect (100 resamples): +{lo*100:.1f} to +{hi*100:.1f} points")
 
+# Same model, limited to reviews answered at or after delivery (descriptive split)
+after = d[pd.to_datetime(d["review_answered_ts"]) >= pd.to_datetime(d["delivered_ts"])]
+ma = smf.logit("low_review ~ " + rhs, data=after).fit(disp=0)
+la = after[after["delay_group"] != "1 On time"]
+pa, pb = ma.predict(la).mean(), ma.predict(la.assign(delay_group="1 On time")).mean()
+say(f"   Answered at/after delivery only: late {pa:.1%} vs if on time {pb:.1%} (gap {100*(pa-pb):.1f} points)")
+
 # ---------- 3. Robustness ----------
 say("\n3) Robustness checks")
 top_states = d["customer_state"].value_counts().head(8).index
@@ -85,7 +92,7 @@ for name in m1.params.index:
 
 # ---------- 4. Repeat purchase: after first delivery, within 180 days of first purchase ----------
 say("\n4) Repeat purchase (new order after first delivery, within 180 days of first purchase)")
-o = df.sort_values(["customer_unique_id", "purchase_ts"]).copy()
+o = df.sort_values(["customer_unique_id", "purchase_ts", "order_id"]).copy()
 o["purchase_ts"] = pd.to_datetime(o["purchase_ts"]); o["delivered_ts"] = pd.to_datetime(o["delivered_ts"])
 o["rn"] = o.groupby("customer_unique_id").cumcount() + 1
 first = o[o["rn"] == 1].copy()

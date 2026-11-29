@@ -1,0 +1,7 @@
+delay_group,review_timing,reviews,pct_of_group,avg_score,pct_1_2_star
+1 On time,At or after delivery,89263,99.8,4.29,9.3
+1 On time,Before delivery,180,0.2,3.96,17.2
+2 Late 1-3 days,At or after delivery,1436,77.5,3.75,18.6
+2 Late 1-3 days,Before delivery,416,22.5,1.72,78.8
+3 Late 4+ days,At or after delivery,472,10.4,3.64,22.0
+3 Late 4+ days,Before delivery,4057,89.6,1.65,80.9
