@@ -4,10 +4,23 @@
 
 **At a glance:** 99,441 orders across 7 tables · 6.8% of delivered orders arrive late · SQL (CTEs, window functions) + Python (confidence intervals, logistic regression, bootstrap) · Sao Paulo to Sao Paulo has the most late orders; Sao Paulo to Rio de Janeiro is second, with a much higher late rate (14.0% vs 4.6%).
 
-**Dashboard:** 2-page Power BI report (screenshots below).
+**Dashboard:** 4-page Power BI report (screenshots below).
 
-![Dashboard page 1](images/dashboard_page1.png)
-![Dashboard page 2](images/dashboard_page2.png)
+**1. Review timing:** when low ratings arrived, compared with delivery.
+
+![Review timing: 1-2 star share by delay group, before versus at or after delivery](images/dashboard_1_review_timing.png)
+
+**2. Delivery delay:** 1-2 star share by delay group, with a customer state filter.
+
+![Delivery delay: 1-2 star share by delay group and late delivery rate](images/dashboard_2_delivery_delay.png)
+
+**3. Monthly trend:** late rate, 1-2 star share and delivered orders by purchase month.
+
+![Monthly trend: late rate, 1-2 star share and delivered orders, Jan 2017 to Aug 2018](images/dashboard_3_monthly_trend.png)
+
+**4. Where to act:** lanes, states and recommendations.
+
+![Where to act: worst lanes, late rate by customer state and recommendations](images/dashboard_4_where_to_act.png)
 
 ## Business question
 
@@ -87,7 +100,7 @@ Six lanes in the top-15 list are late more than 10% of the time. If they matched
 - **Python:** Wilson confidence intervals, logistic regression with state and product controls, a bootstrap CI for the adjusted effect (100 resamples), within-state and single-item robustness checks, a z-test, and the impact sizing.
 - **Filters:** the state table includes customer states with 500+ delivered orders (top 10 by late rate). The lane table includes lanes with 300+ seller-order pairs (top 15 by late count). The seller table includes sellers with 50+ orders (up to the top 2 per state, 15 rows shown).
 - **Delay definition:** delivered date minus estimated date, compared at date level. Late means after the estimated date.
-- **Power BI:** a 2-page dashboard showing bad reviews by delivery delay and where late orders concentrate.
+- **Power BI:** a 4-page dashboard covering review timing, delivery delay, monthly trends, and where to act. The review timing, delivery delay and monthly pages use `dashboard_data.csv`, created by `export_dashboard_data.py`. The `.pbix` file is not included.
 
 ## Data
 
@@ -100,6 +113,7 @@ pip install -r requirements.txt
 # download the Olist CSVs from Kaggle into data/raw/
 python run_sql.py      # loads SQLite, runs sql/*.sql, writes outputs/*.csv
 python analysis.py     # statistics, charts in images/, outputs/analysis_results.txt
+python export_dashboard_data.py   # dashboard_data.csv for Power BI
 ```
 
 ## Repo layout
@@ -110,6 +124,7 @@ python analysis.py     # statistics, charts in images/, outputs/analysis_results
 ├── requirements.txt
 ├── run_sql.py
 ├── analysis.py
+├── export_dashboard_data.py
 ├── sql/            numbered queries, 00 builds the base table
 ├── outputs/        result tables and analysis_results.txt
 ├── images/         dashboard screenshots

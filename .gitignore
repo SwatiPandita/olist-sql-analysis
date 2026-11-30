@@ -1,3 +1,4 @@
 data/
 olist.db
 __pycache__/
+dashboard_data.csv
