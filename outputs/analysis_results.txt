@@ -11,7 +11,7 @@ Delivered orders: 96,470 | late: 6.8%
    3 Late 4+ days   odds ratio   30.1  (95% CI 28.0 to 32.4) vs on-time
    Late orders: actual predicted low-review rate 62.4% vs 9.4% if the same orders had arrived on time
    => adjusted effect of lateness: +53.0 percentage points
-   bootstrap 95% CI for the effect (100 resamples): +51.7 to +54.2 points
+   bootstrap 95% CI for the effect (100 resamples): +51.7 to +54.3 points
    Answered at/after delivery only: late 19.4% vs if on time 9.3% (gap 10.2 points)
 
 3) Robustness checks
