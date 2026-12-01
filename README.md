@@ -1,30 +1,24 @@
 # Olist: Do Late Deliveries Hurt Customer Reviews, and Where Should Olist Fix First?
 
-**Key insight:** Orders delivered 4 or more days late have a 1-2 star review 74.8% of the time, versus 9.3% for on-time orders, but timing matters: 90.7% of low reviews on late orders were answered **before the parcel arrived**. Among reviews answered at or after delivery, the adjusted gap between late and on-time orders is about 10 points, compared with 53 points across all reviews.
+**Business question:** How strongly are late deliveries linked to bad reviews, and where should Olist act first? Based on about 100K orders from a Brazilian marketplace (2016 to 2018), analysed with SQL, Python and Power BI.
 
-**At a glance:** 99,441 orders across 7 tables · 6.8% of delivered orders arrive late · SQL (CTEs, window functions) + Python (confidence intervals, logistic regression, bootstrap) · Sao Paulo to Sao Paulo has the most late orders; Sao Paulo to Rio de Janeiro is second, with a much higher late rate (14.0% vs 4.6%).
+## Key findings
 
-**Dashboard:** 4-page Power BI report (screenshots below).
+1. **Late orders get far more low ratings.** 74.8% of reviews for orders 4+ days late were 1-2 stars, versus 9.3% for on-time orders.
+2. **Timing changes the picture.** 90.7% of low reviews on late orders were answered before delivery. The adjusted gap between late and on-time orders is about 53 points across all reviews, and about 10 points among reviews answered at or after delivery. This comparison is descriptive, not proof of cause.
+3. **One lane stands out for audit.** Sao Paulo to Rio de Janeiro has the second-most late seller-order pairs (1,157) and a 14.0% late rate. Sao Paulo to Sao Paulo has more (1,431), but a 4.6% late rate.
 
-**1. Review timing:** when low ratings arrived, compared with delivery.
+## Recommended actions
+
+1. Audit carriers and handoffs on the Sao Paulo to Rio de Janeiro lane.
+2. Review delivery estimates for the highest-late-rate states and lanes.
+3. Contact customers once the estimated date passes without delivery, and A/B test the effect.
+
+See [all recommendations and evidence](#recommendations-in-priority-order).
 
 ![Review timing: 1-2 star share by delay group, before versus at or after delivery](images/dashboard_1_review_timing.png)
 
-**2. Delivery delay:** 1-2 star share by delay group, with a customer state filter.
-
-![Delivery delay: 1-2 star share by delay group and late delivery rate](images/dashboard_2_delivery_delay.png)
-
-**3. Monthly trend:** late rate, 1-2 star share and delivered orders by purchase month.
-
-![Monthly trend: late rate, 1-2 star share and delivered orders, Jan 2017 to Aug 2018](images/dashboard_3_monthly_trend.png)
-
-**4. Where to act:** lanes, states and recommendations.
-
-![Where to act: worst lanes, late rate by customer state and recommendations](images/dashboard_4_where_to_act.png)
-
-## Business question
-
-Late deliveries are an operations problem, but their cost shows up in customer reviews. How much do they hurt, is it really the delay or something else, and which lanes should Olist fix first?
+*Page 1 of the 4-page Power BI report. See [the other three pages](#dashboard).*
 
 ## Findings
 
@@ -93,6 +87,22 @@ Six lanes in the top-15 list are late more than 10% of the time. If they matched
 | 2 | Review delivery estimates for the highest-late-rate states and lanes | MA, CE, BA, RJ and the lanes above 10% late |    Late rates of 12% to 17% by state (up to 19% on some lanes) | A/B test longer promised dates against conversion |
 | 3 | Contact customers as soon as an order passes its estimated date without delivery | All lanes | Of 1-2 star reviews on orders that ended 4+ days late, 0.2% were answered before day 1 past the estimate and 52.2% before day 4 | A/B test an update, apology or voucher; measure ratings for all contacted orders |
 | 4 | Review the sellers associated with the most late orders in their state | SP seller 4a3ca931 (1,772 orders, 9.7% late); MA seller 06a2c3af (389 orders, 19.0% late) | See `outputs/05_seller_rank_in_state.csv` | Check whether the delay is at the seller or the carrier |
+
+## Dashboard
+
+Pages 2 to 4 of the Power BI report (page 1 is shown at the top).
+
+**2. Delivery delay:** 1-2 star share by delay group, with a customer state filter.
+
+![Delivery delay: 1-2 star share by delay group and late delivery rate](images/dashboard_2_delivery_delay.png)
+
+**3. Monthly trend:** late rate, 1-2 star share and delivered orders by purchase month.
+
+![Monthly trend: late rate, 1-2 star share and delivered orders, Jan 2017 to Aug 2018](images/dashboard_3_monthly_trend.png)
+
+**4. Where to act:** lanes, states and recommendations.
+
+![Where to act: worst lanes, late rate by customer state and recommendations](images/dashboard_4_where_to_act.png)
 
 ## Method
 
