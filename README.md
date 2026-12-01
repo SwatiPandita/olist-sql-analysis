@@ -5,14 +5,14 @@
 ## Key findings
 
 1. **Late orders get far more low ratings.** 74.8% of reviews for orders 4+ days late were 1-2 stars, versus 9.3% for on-time orders.
-2. **Timing changes the picture.** 90.7% of low reviews on late orders were answered before delivery. The adjusted gap between late and on-time orders is about 53 points across all reviews, and about 10 points among reviews answered at or after delivery. This comparison is descriptive, not proof of cause.
+2. **Timing changes the picture.** 90.7% of low reviews on late orders were answered before delivery (Olist's survey goes out on receipt or when the estimated date is due). The adjusted gap between late and on-time orders is about 53 points across all reviews, and about 10 points among reviews answered at or after delivery. This comparison is descriptive, not proof of cause.
 3. **One lane stands out for audit.** Sao Paulo to Rio de Janeiro has the second-most late seller-order pairs (1,157) and a 14.0% late rate. Sao Paulo to Sao Paulo has more (1,431), but a 4.6% late rate.
 
 ## Recommended actions
 
 1. Audit carriers and handoffs on the Sao Paulo to Rio de Janeiro lane.
 2. Review delivery estimates for the highest-late-rate states and lanes.
-3. Contact customers once the estimated date passes without delivery, and A/B test the effect.
+3. Contact customers once the estimated date passes without delivery, and A/B test the effect ([test plan](docs/ab_test_plan.md)).
 
 See [all recommendations and evidence](#recommendations-in-priority-order).
 
@@ -43,6 +43,7 @@ Each order's latest review, comparing the answer time with the delivery time:
 | Late 4+ days | 4,057 | 80.9% | 472 | 22.0% |
 
 - Many low ratings on late orders were given while the customer was still waiting. They are not ratings of a completed delivery.
+- Survey design matters here. The [published dataset description](https://github.com/spdrio/Brazilian-E-Commerce-Public-Dataset-by-Olist) (a GitHub copy) says customers get the survey once they receive the product or the estimated delivery date is due. For 69.8% of late delivered orders with a review, the latest review record was created 2 days after the estimated date.
 - In the same regression controls, limited to reviews answered at or after delivery, predicted low-review risk for late orders is 19.4% versus 9.3% if on time (about 10 points; odds ratios 2.3 for 1-3 days late and 2.8 for 4+ days late). No confidence interval was calculated for this gap.
 - The pattern is similar when each order's earliest review is used instead.
 - This split is descriptive. Delay can affect when a customer answers, so the two groups are not directly comparable, and the 10-point figure is not the "true" causal effect.
@@ -124,6 +125,7 @@ pip install -r requirements.txt
 python run_sql.py      # loads SQLite, runs sql/*.sql, writes outputs/*.csv
 python analysis.py     # statistics, charts in images/, outputs/analysis_results.txt
 python export_dashboard_data.py   # dashboard_data.csv for Power BI
+python ab_test_sizing.py          # numbers in docs/ab_test_plan.md
 ```
 
 ## Repo layout
@@ -135,6 +137,8 @@ python export_dashboard_data.py   # dashboard_data.csv for Power BI
 ├── run_sql.py
 ├── analysis.py
 ├── export_dashboard_data.py
+├── ab_test_sizing.py
+├── docs/           A/B test plan
 ├── sql/            numbered queries, 00 builds the base table
 ├── outputs/        result tables and analysis_results.txt
 ├── images/         dashboard screenshots
@@ -153,4 +157,4 @@ python export_dashboard_data.py   # dashboard_data.csv for Power BI
 
 ## Next step
 
-Run an A/B test of contacting customers when an order passes its estimated date (recommendation 3). The data cannot show whether contact would change ratings.
+Run an A/B test of contacting customers when an order passes its estimated date (recommendation 3). The data cannot show whether contact would change ratings. The [A/B test plan](docs/ab_test_plan.md) sets out the design, metrics and sample size: about 3,044 orders to detect a 5-point drop from a 61.2% historical baseline. The test has not been run.
