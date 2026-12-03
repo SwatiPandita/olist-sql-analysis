@@ -7,7 +7,12 @@ import numpy as np, pandas as pd, patsy
 import matplotlib.pyplot as plt
 import statsmodels.formula.api as smf
 from statsmodels.stats.proportion import proportion_confint, proportions_ztest
+from sklearn import __version__ as sklearn_version
 from sklearn.linear_model import LogisticRegression
+
+# Unpenalized logistic regression: scikit-learn 1.8+ deprecates penalty=None in favour of C=inf
+UNPENALIZED = ({"C": np.inf} if tuple(int(v) for v in sklearn_version.split(".")[:2]) >= (1, 8)
+               else {"penalty": None})
 
 warnings.filterwarnings("ignore")
 rng = np.random.default_rng(42)
@@ -63,7 +68,7 @@ def bootstrap_gap(data, n_boot=N_BOOT):
     gaps = []
     for _ in range(n_boot):
         idx = rng.integers(0, len(X), len(X))
-        lr = LogisticRegression(penalty=None, max_iter=1000).fit(X.values[idx], y[idx])
+        lr = LogisticRegression(**UNPENALIZED, max_iter=1000).fit(X.values[idx], y[idx])
         li = idx[is_late[idx]]
         gaps.append(lr.predict_proba(X.values[li])[:, 1].mean() - lr.predict_proba(Xcf.values[li])[:, 1].mean())
     return np.percentile(gaps, [2.5, 97.5])
