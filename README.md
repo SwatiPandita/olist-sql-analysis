@@ -2,11 +2,28 @@
 
 **Business question:** How strongly are late deliveries linked to bad reviews, and where should Olist act first? Based on about 100K orders from a Brazilian marketplace (2016 to 2018), analysed with SQL, Python and Power BI.
 
+## TL;DR for a manager
+
+- About 1 in 15 delivered orders arrives late. When an order is 4+ days late, 3 out of 4 customers leave a 1-2 star review. For on-time orders it is fewer than 1 in 10.
+- Most of those bad reviews are written while the customer is still waiting for the parcel. The anger is about the wait and the silence, not the product.
+- Start with the Sao Paulo to Rio de Janeiro route, and test messaging customers as soon as an order misses its promised date.
+
 ## Key findings
 
 1. **Late orders get far more low ratings.** 74.8% of reviews for orders 4+ days late were 1-2 stars, versus 9.3% for on-time orders.
 2. **Timing changes the picture.** 90.7% of low reviews on late orders were answered before delivery (Olist's survey goes out on receipt or when the estimated date is due). The adjusted gap between late and on-time orders is about 53 points across all reviews, and about 10 points among reviews answered at or after delivery. This comparison is descriptive, not proof of cause.
 3. **One lane stands out for audit.** Sao Paulo to Rio de Janeiro has the second-most late seller-order pairs (1,157) and a 14.0% late rate. Sao Paulo to Sao Paulo has more (1,431), but a 4.6% late rate.
+
+**Which number is which**
+
+| Number | What it measures | Type |
+|---|---|---|
+| 74.8% vs 9.3% | Share of 1-2 star reviews: orders 4+ days late vs on time | Raw (no controls) |
+| 62.4% vs 9.4% | Predicted 1-2 star rate for all late orders (1-3 and 4+ days) vs the same orders if on time | Adjusted (regression) |
+| +53 points | The gap between those two adjusted rates, all reviews | Adjusted |
+| +10 points | The same adjusted gap, only reviews answered at or after delivery | Adjusted, descriptive split |
+
+The raw 74.8% covers only 4+ days late orders; the adjusted 62.4% covers every late order, which is why it is lower.
 
 ## Recommended actions
 
@@ -29,7 +46,6 @@ See [all recommendations and evidence](#recommendations-in-priority-order).
 - **Some states are much worse.** Late rate by customer state (states with 500+ delivered orders): Maranhao 17.4%, Ceara 13.8%, Bahia 12.2%, Rio de Janeiro 12.1%, Para 11.2%.
 - **Repeat buying is rare, and slightly lower after a very late first order.** Only about 3% of customers ordered more than once. Counting new orders placed after the first delivery and within 180 days of the first purchase, 1.75% of customers with an on-time first order bought again, versus 1.04% after a first order 4+ days late. Repeat-purchase figures use delivered orders with a delivery date only, so "first" and "repeat" orders refer to these.
 - **Customer value is mostly one-time.** 97.0% of customers bought once. Lapsed high-value one-time buyers are 14.7% of customers and 27.4% of revenue.
-
 - **Late rates varied sharply by month.** By purchase month, the late rate reached 12.4% in November 2017, 14.1% in February 2018 and 19.0% in March 2018. The low-review share was also higher in those months (16.6%, 19.4% and 21.2%). Delivered orders only.
 
 ## When were the reviews answered?
@@ -78,14 +94,21 @@ On time versus 4+ days late: p < 0.01 (two-proportion z-test). Adjusted for pric
 
 ## Impact sizing (assumption-based, not a forecast)
 
-Six lanes in the top-15 list are late more than 10% of the time. If they matched the overall 6.8% late rate, there would be about 990 fewer late orders. At +53 points of bad-review risk, that is roughly 526 fewer 1-2 star reviews, about 4% of all 1-2 star reviews. This applies the all-reviews gap, which includes reviews answered while customers were still waiting. It assumes that gap is causal, which these data cannot prove, so treat the figure as illustrative.
+Six lanes in the top-15 list are late more than 10% of the time. If they matched the overall 6.8% late rate, there would be about 990 fewer late orders. The bad-review saving depends on which gap is used:
+
+| Gap applied | Extra bad-review risk | Fewer 1-2 star reviews | Share of all 1-2 star reviews |
+|---|---:|---:|---:|
+| Reviews answered at or after delivery | +10 points | about 100 | about 1% |
+| All reviews | +53 points | about 526 | about 4% |
+
+The lower figure counts only customers who rated after receiving the order; the upper one also counts ratings given while customers were still waiting. Both assume the gap is causal, which these data cannot prove, so treat the range as illustrative.
 
 ## Recommendations (in priority order)
 
 | # | Action | Where | Evidence | Next step |
 |---|---|---|---|---|
 | 1 | Audit carriers and handoffs on the Sao Paulo to Rio de Janeiro lane | SP to RJ (8,274 orders) | 14.0% late, 17.7% of all late seller-order pairs | Compare carrier and seller performance inside the lane |
-| 2 | Review delivery estimates for the highest-late-rate states and lanes | MA, CE, BA, RJ and the lanes above 10% late |    Late rates of 12% to 17% by state (up to 19% on some lanes) | A/B test longer promised dates against conversion |
+| 2 | Review delivery estimates for the highest-late-rate states and lanes | MA, CE, BA, RJ and the lanes above 10% late | Late rates of 12% to 17% by state (up to 19% on some lanes) | A/B test longer promised dates against conversion |
 | 3 | Contact customers as soon as an order passes its estimated date without delivery | All lanes | Of 1-2 star reviews on orders that ended 4+ days late, 0.2% were answered before day 1 past the estimate and 52.2% before day 4 | A/B test an update, apology or voucher; measure ratings for all contacted orders |
 | 4 | Review the sellers associated with the most late orders in their state | SP seller 4a3ca931 (1,772 orders, 9.7% late); MA seller 06a2c3af (389 orders, 19.0% late) | See `outputs/05_seller_rank_in_state.csv` | Check whether the delay is at the seller or the carrier |
 
@@ -108,7 +131,7 @@ Pages 2 to 4 of the Power BI report (page 1 is shown at the top).
 ## Method
 
 - **SQL (SQLite):** a single `order_facts` table (one row per delivered order) built with CTEs and `ROW_NUMBER()`, then queries for review score by delay, late rate by state with `RANK()`, worst lanes, sellers ranked within state, repeat purchase, cohort retention and RFM segments. Repeat purchase uses `customer_unique_id` (the `customer_id` changes on every order), requires the repeat order to be placed after the first delivery and within 180 days of the first purchase, breaks ties in purchase time by `order_id`, and only counts customers whose first purchase is at least 180 days before the last purchase in the data.
-- **Python:** Wilson confidence intervals, logistic regression with state and product controls, a bootstrap CI for the adjusted effect (100 resamples), within-state and single-item robustness checks, a z-test, and the impact sizing.
+- **Python:** Wilson confidence intervals, logistic regression with state and product controls, percentile bootstrap CIs for the adjusted effect, overall and for reviews answered at or after delivery (1,000 resamples each), within-state and single-item robustness checks, a z-test, and the impact sizing.
 - **Filters:** the state table includes customer states with 500+ delivered orders (top 10 by late rate). The lane table includes lanes with 300+ seller-order pairs (top 15 by late count). The seller table includes sellers with 50+ orders (up to the top 2 per state, 15 rows shown).
 - **Delay definition:** delivered date minus estimated date, compared at date level. Late means after the estimated date.
 - **Power BI:** a 4-page dashboard covering review timing, delivery delay, monthly trends, and where to act. The review timing, delivery delay and monthly pages use `dashboard_data.csv`, created by `export_dashboard_data.py`. The `.pbix` file is not included.
