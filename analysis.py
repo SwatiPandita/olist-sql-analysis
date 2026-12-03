@@ -11,6 +11,7 @@ from sklearn.linear_model import LogisticRegression
 
 warnings.filterwarnings("ignore")
 rng = np.random.default_rng(42)
+N_BOOT = 1000  # bootstrap resamples; each refits the logistic model, so this step takes a while
 OUT = []
 def say(*a):
     line = " ".join(str(x) for x in a); print(line); OUT.append(line)
@@ -51,27 +52,34 @@ say(f"   Late orders: actual predicted low-review rate {model.predict(late_rows)
     f" vs {model.predict(cf).mean():.1%} if the same orders had arrived on time")
 say(f"   => adjusted effect of lateness: +{att*100:.1f} percentage points")
 
-# bootstrap CI for that effect
-y, X = patsy.dmatrices("low_review ~ " + rhs, d, return_type="dataframe")
-y = y.values.ravel()
-dcols = [c for c in X.columns if "delay_group" in c]
-Xcf = X.copy(); Xcf[dcols] = 0
-is_late = (d["delay_group"] != "1 On time").values
-atts = []
-for _ in range(100):
-    idx = rng.integers(0, len(X), len(X))
-    lr = LogisticRegression(penalty=None, max_iter=1000).fit(X.values[idx], y[idx])
-    li = idx[is_late[idx]]
-    atts.append(lr.predict_proba(X.values[li])[:, 1].mean() - lr.predict_proba(Xcf.values[li])[:, 1].mean())
-lo, hi = np.percentile(atts, [2.5, 97.5])
-say(f"   bootstrap 95% CI for the effect (100 resamples): +{lo*100:.1f} to +{hi*100:.1f} points")
+def bootstrap_gap(data, n_boot=N_BOOT):
+    """Percentile bootstrap CI for the adjusted gap: mean predicted low-review risk for late
+    orders minus the same orders' predicted risk if they had been on time."""
+    y, X = patsy.dmatrices("low_review ~ " + rhs, data, return_type="dataframe")
+    y = y.values.ravel()
+    dcols = [c for c in X.columns if "delay_group" in c]
+    Xcf = X.copy(); Xcf[dcols] = 0
+    is_late = (data.loc[X.index, "delay_group"] != "1 On time").values
+    gaps = []
+    for _ in range(n_boot):
+        idx = rng.integers(0, len(X), len(X))
+        lr = LogisticRegression(penalty=None, max_iter=1000).fit(X.values[idx], y[idx])
+        li = idx[is_late[idx]]
+        gaps.append(lr.predict_proba(X.values[li])[:, 1].mean() - lr.predict_proba(Xcf.values[li])[:, 1].mean())
+    return np.percentile(gaps, [2.5, 97.5])
+
+lo, hi = bootstrap_gap(d)
+say(f"   bootstrap 95% CI for the effect ({N_BOOT:,} resamples): +{lo*100:.1f} to +{hi*100:.1f} points")
 
 # Same model, limited to reviews answered at or after delivery (descriptive split)
 after = d[pd.to_datetime(d["review_answered_ts"]) >= pd.to_datetime(d["delivered_ts"])]
 ma = smf.logit("low_review ~ " + rhs, data=after).fit(disp=0)
 la = after[after["delay_group"] != "1 On time"]
 pa, pb = ma.predict(la).mean(), ma.predict(la.assign(delay_group="1 On time")).mean()
-say(f"   Answered at/after delivery only: late {pa:.1%} vs if on time {pb:.1%} (gap {100*(pa-pb):.1f} points)")
+gap_after = pa - pb
+lo_a, hi_a = bootstrap_gap(after)
+say(f"   Answered at/after delivery only: late {pa:.1%} vs if on time {pb:.1%} (gap {100*gap_after:.1f} points,"
+    f" bootstrap 95% CI +{lo_a*100:.1f} to +{hi_a*100:.1f}, {N_BOOT:,} resamples)")
 
 # ---------- 3. Robustness ----------
 say("\n3) Robustness checks")
@@ -124,7 +132,8 @@ avoid = bad["avoidable_late"].sum()
 say(f"\n5) Sizing (assumption-based, not a forecast)")
 say(f"   Overall late rate: {base:.1f}%. Lanes above 10% late in the top-15 list: {len(bad)}")
 say(f"   If those lanes matched the overall rate: about {avoid:,.0f} fewer late orders")
-say(f"   x {att*100:.1f} points extra chance of a 1-2 star review => about {avoid*att:,.0f} fewer 1-2 star reviews")
+say(f"   x {gap_after*100:.1f} points (reviews answered at/after delivery) to {att*100:.1f} points (all reviews)"
+    f" => about {avoid*gap_after:,.0f} to {avoid*att:,.0f} fewer 1-2 star reviews")
 say("   (Lane orders are seller-order pairs, so this is approximate.)")
 
 # ---------- Charts ----------
